@@ -1,9 +1,10 @@
 /* כיסופים — Service Worker: אפליקציה מותקנת (PWA) + טעינה מהירה גם ברשת חלשה */
-const VER = 'kisufim-v1';
+const VER = 'kisufim-v2';
 const CORE = [
   './', './index.html', './assets/app.css', './assets/app.js', './assets/config.js',
   './manifest.webmanifest', './data/lessons.json', './data/schedule.json',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-64.png'
+  './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-64.png',
+  './assets/logo-word-green.webp', './assets/logo-word-mint.webp', './assets/logo-full-mint.webp'
 ];
 
 self.addEventListener('install', (e) => {
