@@ -46,7 +46,7 @@ ${cont.length ? `<section class="sec">
 ${enCount ? `<a class="en-banner" href="#/english">
   <span class="en-k">English</span>
   <span class="en-t">Shiurim and short clips in English</span>
-  <span class="en-c">${num(enCount)} שיעורים</span>
+  <span class="en-c">${num(englishLessons().length)} שיעורים · ${num(englishShorts().length)} קליפים</span>
 </a>` : ''}
 
 <section class="sec">
