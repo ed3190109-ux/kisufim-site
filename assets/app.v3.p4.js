@@ -18,7 +18,7 @@ function renderSeries() {
       <input id="serQ" type="search" placeholder="סינון סדרות" aria-label="סינון סדרות" autocomplete="off">
     </div>
   </div>
-  ${enCount ? `<a class="en-banner" href="#/english"><span class="en-k">English</span><span class="en-t">Shiurim and short clips in English</span><span class="en-c">${num(enCount)} שיעורים</span></a>` : ''}
+  ${enCount ? `<a class="en-banner" href="#/english"><span class="en-k">English</span><span class="en-t">Shiurim and short clips in English</span><span class="en-c">${num(englishLessons().length)} שיעורים · ${num(englishShorts().length)} קליפים</span></a>` : ''}
   ${groups.map((g) => `<section class="sec ser-sec" data-cat="${g.key}">
     <div class="sec-head"><div class="sec-title"><h2>${esc(g.label)}</h2><span class="sec-sub">${num(g.list.length)} סדרות</span></div></div>
     <div class="ser-grid">${g.list.map((x, k) => seriesCard(x.i, k)).join('')}</div>
@@ -75,7 +75,7 @@ function renderChizuk() {
 <div class="wrap page">
   <div class="lib-head">
     <h1 class="page-title">חיזוקים קצרים</h1>
-    <p class="page-sub">${num(shorts.length)} סרטונים · לוחצים וצופים, swipe למעלה לסרטון הבא</p>
+    <p class="page-sub">${num(shorts.length)} סרטונים · לחצו לצפייה במסך מלא, החליקו למעלה לסרטון הבא</p>
   </div>
   <div class="shorts-grid" id="chizukGrid">${shorts.map((r, i) => shortCard(r, i)).join('')}</div>
   ${daily.length ? `<section class="sec">
@@ -129,8 +129,10 @@ function openShorts(list, start = 0) {
   closeShorts();
   const el = document.createElement('div');
   el.className = 'tk'; el.id = 'tk';
+  el.dir = 'ltr';
   el.innerHTML = `<div class="tk-stage" id="tkStage">
     <div class="tk-box"><div class="tk-video" id="tkVideo"></div></div>
+    <div class="tk-shade"></div>
     <div class="tk-top">
       <span class="tk-count" id="tkCount"></span>
       <button type="button" class="tk-btn" id="tkClose" aria-label="סגירה">${ICON.close}</button>
@@ -187,7 +189,7 @@ function loadTk() {
   const r = t.list[t.idx];
   const cnt = $('#tkCount'), title = $('#tkTitle'), sub = $('#tkSub'), open = $('#tkOpen'), prog = $('#tkProg');
   if (!cnt) return;
-  cnt.textContent = (t.idx + 1) + ' / ' + t.list.length;
+  cnt.textContent = (t.idx + 1) + ' מתוך ' + t.list.length;
   title.textContent = r.title || 'חיזוק';
   sub.textContent = [r.series, r.date ? heDate(r.date) : '', r.dur ? fmtDur(r.dur) : ''].filter(Boolean).join(' · ');
   open.setAttribute('href', '#/lesson/' + encodeURIComponent(r.id));
