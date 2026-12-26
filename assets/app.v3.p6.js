@@ -198,11 +198,20 @@ function setupReveal() {
 }
 function setupPwa() {
   if ('serviceWorker' in navigator) {
+    const hadController = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+    let swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || swReloaded) return;
+      swReloaded = true;
+      try { if (sessionStorage.getItem('kisufim:sw-reloaded')) return; sessionStorage.setItem('kisufim:sw-reloaded', '1'); } catch {}
+      location.reload();
+    });
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').then((reg) => {
+      navigator.serviceWorker.register('sw.next.js', { updateViaCache: 'none' }).then((reg) => {
+        reg.update().catch(() => {});
         reg.addEventListener('updatefound', () => {
           const nw = reg.installing;
-          nw?.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('גרסה חדשה של האתר זמינה'); });
+          nw?.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) { toast('מעדכן גרסה חדשה…'); nw.postMessage({ type: 'SKIP_WAITING' }); } });
         });
       }).catch(() => {});
     });
