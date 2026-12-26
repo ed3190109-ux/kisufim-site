@@ -110,9 +110,9 @@ function mountAudio(row, src, startAt, wantPlay) {
       if (d) seek.value = String(Math.round((t / d) * 1000));
       if (t > 8 && Date.now() - lastSave > 4000) { lastSave = Date.now(); saveProgress(row.id, t, d); }
     });
-    au.addEventListener('play', () => { playBtn.innerHTML = ICON.pause; started = true; });
-    au.addEventListener('pause', () => { playBtn.innerHTML = ICON.play; saveProgress(row.id, au.currentTime, au.duration || row.dur); });
-    au.addEventListener('ended', () => { playBtn.innerHTML = ICON.replay; clearProgress(row.id); });
+    au.addEventListener('play', () => { playBtn.innerHTML = ICON.pause; playBtn.setAttribute('aria-label', 'השהה'); started = true; });
+    au.addEventListener('pause', () => { playBtn.innerHTML = ICON.play; playBtn.setAttribute('aria-label', 'נגן'); saveProgress(row.id, au.currentTime, au.duration || row.dur); });
+    au.addEventListener('ended', () => { playBtn.innerHTML = ICON.replay; playBtn.setAttribute('aria-label', 'נגן מחדש'); clearProgress(row.id); });
     au.addEventListener('error', () => {
       note.innerHTML = src === 1
         ? `ההאזנה כאן לא עבדה. <a href="${SPOTIFY_SHOW}" target="_blank" rel="noopener">לשמיעה בספוטיפיי</a>`
@@ -223,6 +223,7 @@ function mountYt(row, frame, shell, startAt, wantPlay, forceResume) {
   });
   function fail() {
     load.hidden = true; tap.hidden = true; ui.classList.add('hide');
+    stage.style.pointerEvents = 'none';
     facade.style.display = '';
     const note = $('.yt-facade-note', facade);
     if (note) note.textContent = 'לא הצלחנו להפעיל את הנגן כאן · נסו שוב';
@@ -233,6 +234,7 @@ function mountYt(row, frame, shell, startAt, wantPlay, forceResume) {
     if (st.started) { togglePlay(); return; }
     st.started = true;
     facade.style.display = 'none';
+    stage.style.pointerEvents = 'auto';
     tap.hidden = false;
     load.hidden = false;
     showControls();
