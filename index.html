@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>כיסופים — שיעורי הרב דוד גבירצמן | פשוט, לחיות עם השם</title>
 <meta name="description" content="כל שיעורי הרב דוד גבירצמן במקום אחד: וידאו, אודיו, חיזוקים קצרים, סדרות, לוח השיעורים והיומן. פשוט, לחיות עם השם!">
-<meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a1410" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f1e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1611" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
@@ -21,8 +21,11 @@
 <script>try{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;600;700;800&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.v3.1.css?v=6">
+<link rel="stylesheet" href="assets/app.v3.2.css?v=6">
+<link rel="stylesheet" href="assets/app.v3.3.css?v=6">
+<link rel="stylesheet" href="assets/app.v3.4.css?v=6">
 </head>
 <body>
 <a class="skip" href="#app">דלג לתוכן</a>
@@ -39,12 +42,14 @@
       <a href="#/lessons" data-nav="lessons">שיעורים</a>
       <a href="#/series" data-nav="series">סדרות</a>
       <a href="#/chizuk" data-nav="chizuk">חיזוקים</a>
+      <a href="#/english" data-nav="english">English</a>
       <a href="#/about" data-nav="about">אודות</a>
     </nav>
     <div class="top-actions">
       <a class="icon-btn" href="#/lessons" aria-label="חיפוש שיעורים" title="חיפוש">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
       </a>
+      <a class="en-pill" href="#/english" data-nav="english" aria-label="English">EN</a>
       <button class="install-btn" id="installBtn" type="button" hidden>
         <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19.5h16"/></svg>
         <span>התקנה</span>
@@ -79,7 +84,7 @@
 </nav>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="assets/config.js?v=2"></script>
-<script defer src="assets/app.js?v=2"></script>
+<script src="assets/config.js?v=6"></script>
+<script defer src="assets/app.v3.js?v=6"></script>
 </body>
 </html>
