@@ -164,7 +164,7 @@ function libParseHash() {
   const t = p.get('t') || '';
   S.lib.type = (t === 'video' || t === 'audio') ? t : 'all';
   S.lib.series = p.has('s') ? parseInt(p.get('s'), 10) : -1;
-  S.lib.sort = p.get('sort') || 'new';
+  S.lib.sort = p.get('sort') || 'order';
   S.lib.resume = p.get('resume') === '1';
 }
 function libFiltered() {
@@ -181,8 +181,8 @@ function libFiltered() {
   });
   if (S.lib.resume) {
     list.sort((a, b) => (prog[b.id]?.ts || 0) - (prog[a.id]?.ts || 0));
-  } else if (S.lib.sort === 'series') {
-    list.sort((a, b) => a.si - b.si || (b.date || '').localeCompare(a.date || '') || a.ord - b.ord);
+  } else if (S.lib.sort === 'order' || S.lib.sort === 'series') {
+    list.sort((a, b) => a.si - b.si || (a.no || 0) - (b.no || 0) || a.ord - b.ord);
   } else {
     list.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || a.ord - b.ord);
   }
@@ -209,8 +209,8 @@ function renderLibrary() {
         <option value="-1">כל הסדרות</option>${opts}
       </select>
       <select class="sel" id="libSort" aria-label="מיון">
+        <option value="order" ${S.lib.sort === 'order' ? 'selected' : ''}>לפי הסדר (מס׳ שיעור)</option>
         <option value="new" ${S.lib.sort === 'new' ? 'selected' : ''}>החדשים ביותר</option>
-        <option value="series" ${S.lib.sort === 'series' ? 'selected' : ''}>לפי סדר הסדרות</option>
       </select>
     </div>
   </div>
@@ -246,7 +246,7 @@ function updateLibHash() {
   if (S.lib.q) p.set('q', S.lib.q);
   if (S.lib.type !== 'all') p.set('t', S.lib.type);
   if (S.lib.series >= 0) p.set('s', S.lib.series);
-  if (S.lib.sort !== 'new') p.set('sort', S.lib.sort);
+  if (S.lib.sort !== 'order') p.set('sort', S.lib.sort);
   if (S.lib.resume) p.set('resume', '1');
   history.replaceState(null, '', '#/lessons' + (p.toString() ? '?' + p.toString() : ''));
 }
