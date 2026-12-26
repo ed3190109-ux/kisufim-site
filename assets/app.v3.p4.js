@@ -40,14 +40,14 @@ function renderSeries() {
 function renderSeriesOne(si) {
   if (!(si >= 0) || si >= S.series.length) { location.hash = '#/series'; return; }
   const name = S.series[si];
-  const list = S.rows.filter((r) => r.si === si).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || a.ord - b.ord);
+  const list = (S.seriesOrder && S.seriesOrder.get(si)) ? S.seriesOrder.get(si).slice() : S.rows.filter((r) => r.si === si);
   S.ser = { si, list, rendered: 0 };
   $('#app').innerHTML = `
 <div class="wrap page">
   <div class="backline"><a class="back-btn" href="#/series">${ICON.back} כל הסדרות</a></div>
   <div class="ser-head">
     <h1 class="page-title">${esc(name)}</h1>
-    <p class="page-sub">${num(list.length)} שיעורים${list[0]?.date ? ' · האחרון: ' + heDate(list[0].date) : ''}</p>
+    <p class="page-sub">${num(list.length)} שיעורים · לפי סדר השיעורים</p>
   </div>
   <div class="grid" id="serGrid"></div>
   <div class="load-more" id="serMore"></div>
