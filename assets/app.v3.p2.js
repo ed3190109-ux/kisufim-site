@@ -144,19 +144,11 @@ function nextHoliday(now = new Date()) {
 }
 /* ---------- בית ---------- */
 function latestLessons(n = 6) {
-  return S.rows.filter((r) => r.src === 0 && !isShort(r) && !isEnglish(r) && (r.dur || 0) > 120)
+  return S.catalog.filter((r) => !isShort(r) && (r.dur || 0) > 120)
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || a.ord - b.ord).slice(0, n);
 }
 function hebrewShorts() {
-  return S.rows.filter((r) => r.src === 0 && isShort(r) && !isEnglish(r))
-    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || a.ord - b.ord);
-}
-function englishShorts() {
-  return S.rows.filter((r) => r.src === 0 && isShort(r) && isEnglish(r))
-    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || a.ord - b.ord);
-}
-function englishLessons() {
-  return S.rows.filter((r) => r.src === 0 && !isShort(r) && isEnglish(r))
+  return S.catalog.filter((r) => isShort(r))
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || a.ord - b.ord);
 }
 function holidayBlock() {
@@ -164,14 +156,13 @@ function holidayBlock() {
   if (!h || h.days > 45) return '';
   const si = S.series.indexOf(h.series);
   if (si < 0) return '';
-  const list = S.rows.filter((r) => r.si === si && r.date);
+  const list = ((S.seriesOrder && S.seriesOrder.get(si)) || []).filter((r) => r.date);
   if (!list.length) return '';
   const groups = new Map();
   list.forEach((r) => { const y = hebYearOf(r.date); if (!y) return; if (!groups.has(y)) groups.set(y, []); groups.get(y).push(r); });
   const nowYear = hebParts(new Date()).year;
   const years = [...groups.keys()].filter((y) => y <= nowYear).sort((a, b) => b - a);
   if (!years.length) return '';
-  const active = years[0];
   const when = h.days === 0 ? 'החג היום' : h.days === 1 ? 'החג מחר' : 'לפני ' + h.series + ' · עוד ' + h.days + ' ימים';
   const cards = (y) => groups.get(y).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8).map((r, i) => lessonCard(r, i)).join('');
   return `<section class="sec hol" id="holSec">
@@ -213,15 +204,12 @@ function fixedBlock() {
 }
 function renderHome() {
   const recent = latestLessons(6);
-  const lead = recent[0] || S.rows[0];
+  const lead = recent[0] || S.catalog[0] || S.rows[0];
   const more = recent.slice(1, 5);
   const shorts = hebrewShorts().slice(0, 12);
-  const prog = getProgress();
-  const cont = Object.entries(prog).sort((a, b) => b[1].ts - a[1].ts).map(([id]) => S.byId.get(id)).filter((r) => r && !isShort(r)).slice(0, 8);
   const nl = nextLesson();
   const topSeries = S.series.map((n, i) => i).filter((i) => S.series[i] !== 'שיעורים כלליים' && S.series[i] !== 'שיעורים באנגלית')
     .sort((a, b) => (S.rowCounts[b] || 0) - (S.rowCounts[a] || 0)).slice(0, 8);
-  const enCount = S.rowCounts[S.series.indexOf('שיעורים באנגלית')] || 0;
   $('#app').innerHTML = `
 <div class="wrap page">
 <section class="hero">
@@ -236,7 +224,7 @@ function renderHome() {
     <button type="submit">חיפוש</button>
   </form>
   <div class="hero-stats">
-    <span><b data-count="${S.stats.total || 0}">0</b> שיעורים</span>
+    <span><b data-count="${S.uniqueTotal || S.stats.total || 0}">0</b> שיעורים</span>
     <span><b data-count="${S.series.length || 0}">0</b> סדרות</span>
     <span><b data-count="${hebrewShorts().length}">0</b> חיזוקים</span>
   </div>
@@ -250,7 +238,7 @@ function renderHome() {
   ${lead ? `<a class="feature" href="#/lesson/${encodeURIComponent(lead.id)}">
     <span class="feature-media">${thumbHtml(lead)}<span class="play-fab">${ICON.play}</span></span>
     <span class="feature-body">
-      <span class="feature-series">${lead.no ? 'מס׳ ' + numPad(lead.no) + ' · ' : ''}${esc(lead.series)}</span>
+      <span class="feature-series">${lead.no ? `<span class="lno">מס׳ ${numPad(lead.no)}</span> · ` : ''}${esc(lead.series)}</span>
       <span class="feature-title">${esc(lead.title || 'שיעור')}</span>
       <span class="feature-meta">${lead.date ? esc(heDate(lead.date)) : ''}${lead.dur ? ' · ' + fmtDurHe(lead.dur) : ''}</span>
     </span>
@@ -275,3 +263,8 @@ function renderHome() {
     <div class="countdown" id="countdown" aria-live="off">
       <div class="cd-box"><b id="cdD">0</b><span>ימים</span></div>
       <div class="cd-box"><b id="cdH">0</b><span>שעות</span></div>
+      <div class="cd-box"><b id="cdM">0</b><span>דקות</span></div>
+      <div class="cd-box"><b id="cdS">0</b><span>שניות</span></div>
+    </div>
+  </div>
+</section>
