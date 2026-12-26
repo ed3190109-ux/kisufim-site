@@ -1,0 +1,107 @@
+.plats{display:flex; flex-wrap:wrap; gap:22px; padding:4px 0 2px}
+.plat{display:flex; flex-direction:column; align-items:center; gap:5px; font-size:11.5px; color:var(--muted); transition:color .2s}
+.plat svg{width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+.plat:hover{color:var(--brand-2)}
+/* footer */
+.foot{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:44px; padding:18px 0 6px; border-top:1px solid var(--line); font-size:13px; color:var(--muted)}
+.foot a{color:var(--ink-2)}
+.foot a:hover{color:var(--brand-2)}
+/* toast */
+.toast{position:fixed; inset-inline:0; bottom:calc(var(--tabbar) + env(safe-area-inset-bottom) + 16px); margin:0 auto; width:max-content; max-width:88vw; padding:10px 18px; border-radius:999px; background:#17382a; color:#f4efe1; font-size:13.5px; font-weight:600; box-shadow:var(--sh-2); opacity:0; transform:translateY(10px); pointer-events:none; transition:opacity .25s,transform .25s; z-index:90}
+.toast.show{opacity:1; transform:none}
+/* reveal */
+.rv{opacity:0; transform:translateY(16px); transition:opacity .55s ease, transform .55s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important}
+  .rv{opacity:1; transform:none}
+}
+
+/* כיסופים — עמודים, נגנים ותצוגת מסך מלא */
+/* ---------- כותרת עמוד / ספרייה ---------- */
+.lib-head{padding-top:22px}
+.page-title{font-size:clamp(26px,4.4vw,34px); font-weight:700; letter-spacing:-.02em}
+.page-sub{font-size:14px; color:var(--muted); margin-top:5px}
+.lib-head .search{margin-top:16px; max-width:600px}
+.filters{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px}
+.seg{display:inline-flex; border:1px solid var(--line-2); border-radius:10px; overflow:hidden; background:var(--surface)}
+.seg button{padding:8px 18px; font-size:14px; font-weight:600; color:var(--ink-2); transition:background .2s,color .2s}
+.seg button + button{border-inline-start:1px solid var(--line)}
+.seg button.on{background:var(--brand); color:var(--brand-ink)}
+.sel{height:38px; padding:0 12px; border-radius:10px; border:1px solid var(--line-2); background:var(--surface); font-size:13.5px; max-width:220px}
+.lib-count{font-size:13.5px; color:var(--muted); margin:16px 0 14px}
+.lib-count b{color:var(--ink)}
+.load-more{display:flex; justify-content:center; padding:22px 0 6px}
+.end{font-size:12.5px; color:var(--muted)}
+.empty{display:flex; flex-direction:column; align-items:center; gap:8px; padding:50px 16px; text-align:center; color:var(--muted)}
+.empty b{font-family:var(--font-head); font-size:19px; color:var(--ink)}
+/* ---------- עמוד סדרה ---------- */
+.backline{margin-top:16px}
+.back-btn{display:inline-flex; align-items:center; gap:5px; font-size:13.5px; font-weight:600; color:var(--ink-2); padding:5px 4px}
+.back-btn svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.back-btn:hover{color:var(--brand-2)}
+.ser-head{padding:6px 0 18px}
+.ser-sec{margin-top:30px}
+/* ---------- שיעור ---------- */
+.lesson-layout{max-width:920px; margin:0 auto; padding-bottom:20px}
+.viewer{border-radius:var(--r-lg); overflow:hidden; background:#08130e}
+.viewer.audio{background:none; border-radius:0; overflow:visible}
+.player-frame{position:relative; width:100%; aspect-ratio:16/9; background:#050d09; color:#fff}
+.player-frame.portrait{aspect-ratio:9/16; width:auto; max-width:min(100%,420px); max-height:76vh; margin:0 auto; border-radius:var(--r-lg)}
+.player-frame.audio{aspect-ratio:auto; background:none; color:var(--ink)}
+.yt-facade{position:absolute; inset:0; width:100%; height:100%; display:block; padding:0}
+.yt-facade img{width:100%; height:100%; object-fit:cover}
+.yt-facade .play-fab{inset-inline-start:auto; left:50%; top:50%; bottom:auto; transform:translate(-50%,-50%); width:62px; height:62px}
+.yt-facade:hover .play-fab{transform:translate(-50%,-50%) scale(1.06)}
+.yt-facade .play-fab svg{width:28px; height:28px}
+.vstage{position:absolute; inset:0; overflow:hidden; background:#000}
+.vstage iframe{position:absolute; inset:0; width:100% !important; height:100% !important; border:0; transform:scale(1.08)}
+.yt-tap{position:absolute; inset:0; width:100%; height:100%; background:transparent}
+.yt-load{position:absolute; inset:0; display:grid; place-items:center; background:rgba(6,16,11,.5)}
+.yt-load i{width:34px; height:34px; border-radius:50%; border:3px solid rgba(255,255,255,.28); border-top-color:#fff; animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.yt-ui{position:absolute; inset-inline:0; bottom:0; display:flex; align-items:center; gap:10px; padding:26px 12px 10px; background:linear-gradient(to top,rgba(4,12,8,.78),transparent); transition:opacity .25s}
+.yt-ui.hide{opacity:0; pointer-events:none}
+.yt-ui button{width:34px; height:34px; border-radius:50%; display:grid; place-items:center; color:#fff; background:rgba(255,255,255,.12)}
+.yt-ui button:hover{background:rgba(255,255,255,.22)}
+.yt-ui button svg{width:18px; height:18px; fill:currentColor; stroke:currentColor; stroke-width:1.8; stroke-linecap:round}
+.yt-time{font-size:12px; color:#e9efe9; font-variant-numeric:tabular-nums; min-width:42px; text-align:center}
+.yt-seek{flex:1; height:22px; display:flex; align-items:center; cursor:pointer; touch-action:none}
+.yt-seek > i{display:block; width:100%; height:4px; border-radius:99px; background:rgba(255,255,255,.28); overflow:hidden}
+.yt-seek b{display:block; height:100%; width:0; background:var(--gold-2); border-radius:99px}
+/* נגן פודקאסט */
+.pod{display:grid; grid-template-columns:196px 1fr; gap:22px; align-items:center; padding:20px; border-radius:var(--r-lg); background:var(--surface); border:1px solid var(--line); box-shadow:var(--sh-1)}
+.pod-art{display:block}
+.pod-art .bcover{aspect-ratio:1/1; border-radius:var(--r-md)}
+.pod-main{min-width:0}
+.pod-kicker{font-size:12px; font-weight:700; color:var(--gold)}
+.pod-title{font-family:var(--font-head); font-size:20px; font-weight:600; line-height:1.3; margin-top:3px}
+.pod-sub{font-size:13px; color:var(--muted); margin-top:4px}
+.pod-seek{width:100%; margin-top:16px; accent-color:var(--brand-2); height:22px; cursor:pointer}
+.pod-times{display:flex; justify-content:space-between; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; margin-top:-4px}
+.pod-ctl{display:flex; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap}
+.pod-ctl button{border:1px solid var(--line-2); background:var(--surface); color:var(--ink-2)}
+.pod-j{min-width:46px; height:36px; padding:0 8px; border-radius:9px; font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums}
+.pod-j:hover,.pod-rate:hover{border-color:var(--brand-2); color:var(--brand-2)}
+.pod-play{width:54px; height:54px; border-radius:50%; display:grid; place-items:center; background:var(--brand) !important; border-color:var(--brand) !important; color:var(--brand-ink) !important; box-shadow:0 10px 20px -12px rgba(12,50,34,.75); transition:transform .15s}
+.pod-play:active{transform:scale(.96)}
+.pod-play svg{width:24px; height:24px; fill:currentColor}
+.pod-rate{height:36px; padding:0 12px; border-radius:9px; font-size:12.5px; font-weight:700; min-width:48px}
+.pod-note{font-size:12.5px; color:var(--muted); margin-top:8px; min-height:1em}
+.pod-note a{color:var(--brand-2); text-decoration:underline}
+.source-tabs{display:flex; gap:6px; margin-top:12px; flex-wrap:wrap}
+.source-tabs button{padding:7px 14px; border-radius:9px; border:1px solid var(--line-2); font-size:13px; font-weight:600; color:var(--ink-2); background:var(--surface)}
+.source-tabs button.on{background:var(--brand); border-color:var(--brand); color:var(--brand-ink)}
+.lesson-title{font-size:clamp(22px,3.4vw,29px); font-weight:700; line-height:1.28; margin-top:20px; letter-spacing:-.015em}
+.lesson-sub{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+.chip{display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:999px; font-size:12.5px; font-weight:600; background:var(--mint-soft); color:var(--brand-2); border:1px solid transparent}
+.chip svg{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.9}
+.chip-gold{background:var(--gold-soft); color:var(--gold)}
+.chip-ghost{background:transparent; border-color:var(--line-2); color:var(--muted)}
+.meta-row{display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:14px; font-size:13.5px; color:var(--muted)}
+.meta-row span{display:inline-flex; align-items:center; gap:6px}
+.meta-row svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round}
+.resume-chip{display:inline-flex; align-items:center; gap:7px; margin-top:14px; padding:8px 15px; border-radius:999px; background:var(--gold-soft); border:1px solid var(--line-2); color:var(--ink); font-size:13.5px; font-weight:700}
+.resume-chip svg{width:15px; height:15px; fill:currentColor}
+.lesson-tools{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line)}
+.ext-links,.share-links{display:flex; align-items:center; gap:4px}
