@@ -5,7 +5,7 @@
             },
             onStateChange: (e) => {
               const s = window.YT ? e.data : -1;
-              if (s === 1) { st.playing = true; st.ended = false; load.hidden = true; showControls(); }
+              if (s === 1) { st.playing = true; st.ended = false; load.hidden = true; showControls(); if (window.KI_ANALYTICS) window.KI_ANALYTICS.view(row, 0); }
               else if (s === 2) { st.playing = false; ui.classList.remove('hide'); }
               else if (s === 0) { st.playing = false; st.ended = true; ui.classList.remove('hide'); clearProgress(row.id); try { e.target.seekTo(0, true); } catch {} }
               setPlayIcon();
@@ -110,32 +110,18 @@ function renderAbout() {
     </div>
     <div class="panel">
       <h2>אפליקציה והתקדמות</h2>
-      <p>האתר עובד כאפליקציה: אפשר להוסיף אותו למסך הבית מהתפריט של הדפדפן. איפה שעצרת נשמר לבד במכשיר הזה.</p>
+      <p>האתר עובד כאפליקציה: אפשר להוסיף אותו למסך הבית מהתפריט של הדפדפן.</p>
       <div class="signin-box">
         ${user ? `<div><div class="who">מחובר: ${esc(user.name || user.email || '')}</div><small>${esc(user.email || '')}</small></div><button class="btn btn-line btn-sm" type="button" id="signOut">התנתקות</button>`
-        : gid ? `<div><div class="who">שמירת מקום ההאזנה</div><small>התחברות עם גוגל (אופציונלי)</small></div><div id="gBtn"></div>`
-        : `<div><div class="who">${ICON.clock} להמשיך מאיפה שעצרת</div><small>המקום נשמר לבד במכשיר הזה.</small></div>`}
+        : gid ? `<div><div class="who">החשבון שלי</div><small>${ICON.clock} הרשמה עם שם ואימייל</small></div><button class="btn btn-gold btn-sm" type="button" id="aboutAuth">התחברות</button>`
+        : `<div><div class="who">החשבון שלי</div><small>הרשמה עם שם ואימייל</small></div>`}
       </div>
     </div>
   </div>
   <footer class="foot"><span><b>כיסופים</b> · שיעורי הרב דוד גבירצמן · פשוט, לחיות עם השם</span><span>כל הזכויות שמורות</span></footer>
 </div>`;
   $('#signOut')?.addEventListener('click', () => { try { localStorage.removeItem(USER_KEY); } catch {} renderAbout(); });
-  if (gid && !user) {
-    loadGsi().then((ok) => {
-      if (!ok) return;
-      try {
-        google.accounts.id.initialize({ client_id: gid, callback: (res) => {
-          try {
-            const p = JSON.parse(decodeURIComponent(escape(atob(res.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))));
-            localStorage.setItem(USER_KEY, JSON.stringify({ name: p.name, email: p.email }));
-            renderAbout();
-          } catch {}
-        } });
-        google.accounts.id.renderButton($('#gBtn'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'he' });
-      } catch {}
-    });
-  }
+  $('#aboutAuth')?.addEventListener('click', () => { if (window.KI18N && window.KI18N.openAuth) window.KI18N.openAuth(); });
 }
 /* ---------- ניווט ---------- */
 function parseHash() {
@@ -146,7 +132,7 @@ function parseHash() {
   return { view: parts[0] || 'home', param: parts[1] || '', qs: qi >= 0 ? h.slice(qi + 1) : '' };
 }
 function setActiveNav(view) {
-  const map = { home: 'home', lessons: 'lessons', lesson: 'lessons', series: 'series', chizuk: 'chizuk', english: 'english', about: 'about' };
+  const map = { home: 'home', lessons: 'lessons', lesson: 'lessons', series: 'series', chizuk: 'chizuk', about: 'about' };
   const nav = map[view] || 'home';
   $$('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
 }
@@ -169,11 +155,12 @@ function route() {
   else if (view === 'lessons') { libParseHash(); renderLibrary(); }
   else if (view === 'series') { if (param) renderSeriesOne(parseInt(param, 10)); else renderSeries(); }
   else if (view === 'chizuk') renderChizuk();
-  else if (view === 'english') renderEnglish();
+  else if (view === 'english') { location.hash = '#/'; return; }
   else if (view === 'about') renderAbout();
   else renderHome();
   window.scrollTo(0, 0);
   setupReveal();
+  if (window.KI18N) window.KI18N.apply();
   const r = S.byId.get(param);
   document.title = ({
     home: 'כיסופים — שיעורי הרב דוד גבירצמן | פשוט, לחיות עם השם',
@@ -181,9 +168,9 @@ function route() {
     lesson: (r && r.title ? r.title + ' · ' : '') + 'כיסופים',
     series: 'סדרות · כיסופים',
     chizuk: 'חיזוקים קצרים · כיסופים',
-    english: 'English · Kisufim',
     about: 'אודות וצור קשר · כיסופים'
   })[view] || 'כיסופים';
+  if (window.KI18N) window.KI18N.apply();
 }
 function setupReveal() {
   if (!('IntersectionObserver' in window)) return;
