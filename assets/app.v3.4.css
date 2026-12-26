@@ -1,0 +1,127 @@
+.xlink{width:36px; height:36px; display:grid; place-items:center; border-radius:50%; color:var(--muted); transition:color .2s,background .2s}
+.xlink:hover{color:var(--brand-2); background:var(--surface)}
+.xlink svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.related{margin-top:30px}
+/* ---------- אודות ---------- */
+.about-head{text-align:center; padding:28px 10px 8px}
+.about-head .about-logo{margin:0 auto 12px; height:54px; width:auto}
+.about-head h1{font-size:clamp(28px,4.6vw,38px); font-weight:700}
+.about-role{font-size:15px; font-weight:600; color:var(--gold); margin-top:4px}
+.about-lead{font-size:15.5px; color:var(--ink-2); margin-top:8px}
+.about-cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin-top:22px}
+.panel{padding:20px 22px; border-radius:var(--r-lg); background:var(--surface); border:1px solid var(--line)}
+.panel h2{font-size:18px; font-weight:700; margin-bottom:10px}
+.panel ul{margin:0; padding:0 18px 0 0; display:flex; flex-direction:column; gap:5px; font-size:14.5px; color:var(--ink-2)}
+.panel p{font-size:14.5px; color:var(--ink-2)}
+.panel-note{margin-top:12px; padding-top:12px; border-top:1px solid var(--line); font-size:13.5px}
+.panel-links{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+.signin-box{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; padding:12px 14px; border-radius:var(--r-md); background:var(--surface-2); border:1px solid var(--line)}
+.signin-box .who{font-size:14px; font-weight:700; display:flex; align-items:center; gap:6px}
+.signin-box .who svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.9}
+.signin-box small{font-size:12.5px; color:var(--muted)}
+.contact-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px}
+.contact-card{display:flex; align-items:center; gap:11px; padding:12px 14px; border-radius:var(--r-md); background:var(--surface); border:1px solid var(--line); transition:border-color .2s,transform .2s}
+.contact-card:hover{border-color:var(--brand-2); transform:translateY(-2px)}
+.contact-card b{display:block; font-size:14px; font-weight:700; line-height:1.3}
+.contact-card small{display:block; font-size:12px; color:var(--muted)}
+.ci{width:36px; height:36px; border-radius:50%; display:grid; place-items:center; flex-shrink:0; background:var(--mint-soft); color:var(--brand-2)}
+.ci svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round}
+.ci.wa{background:#e4f5ea; color:#1f9d55}
+.ci.gold{background:var(--gold-soft); color:var(--gold)}
+.ci.red{background:#fbe8e4; color:var(--red)}
+.ci.spot{background:#e2f5e9; color:#1a9b52}
+.ci.blue{background:#e6eefb; color:#2a62b8}
+.ci.dark{background:#eceae6; color:#222}
+.ci.green{background:var(--mint-soft); color:var(--brand-2)}
+:root[data-theme="dark"] .ci.red{background:rgba(224,112,92,.14)}
+:root[data-theme="dark"] .ci.wa,:root[data-theme="dark"] .ci.spot{background:rgba(31,157,85,.16)}
+:root[data-theme="dark"] .ci.blue{background:rgba(64,120,210,.16)}
+:root[data-theme="dark"] .ci.dark{background:rgba(255,255,255,.1); color:#ddd}
+/* ---------- צפייה במסך מלא (טיקטוק) ---------- */
+body.tk-open-body{overflow:hidden}
+.tk{position:fixed; inset:0; z-index:110; background:#000; color:#fff}
+.tk-stage{position:relative; width:100%; height:100dvh; display:grid; place-items:center; overflow:hidden; touch-action:none}
+.tk-box{position:relative; height:100dvh; aspect-ratio:9/16; max-width:100vw; background:#000; overflow:hidden}
+.tk-video{position:absolute; inset:0; overflow:hidden}
+.tk-video iframe{position:absolute; inset:0; width:100% !important; height:100% !important; border:0; transform:scale(1.1)}
+.tk-top{position:absolute; inset-inline:0; top:0; display:flex; align-items:center; justify-content:space-between; padding:14px 14px 26px; background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent); z-index:2}
+.tk-count{font-size:13px; font-weight:600; opacity:.9; font-variant-numeric:tabular-nums}
+.tk-btn{width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.12); color:#fff}
+.tk-btn svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.tk-btn:hover{background:rgba(255,255,255,.22)}
+.tk-side{position:absolute; left:14px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:10px; z-index:2}
+.tk-nav{width:38px; height:38px}
+.tk-bottom{position:absolute; inset-inline:0; bottom:0; padding:44px 18px 26px; background:linear-gradient(to top,rgba(0,0,0,.72),transparent); z-index:2; max-width:min(100vw,540px); margin:0 auto}
+.tk-title{font-family:var(--font-head); font-size:17px; font-weight:600; line-height:1.3; text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.tk-sub{font-size:12.5px; opacity:.82; margin-top:4px}
+.tk-open{display:inline-block; margin-top:8px; font-size:12.5px; font-weight:700; color:var(--mint); text-decoration:underline}
+.tk-prog{position:absolute; inset-inline:0; bottom:0; height:3px; background:rgba(255,255,255,.18); z-index:3}
+.tk-prog i{display:block; height:100%; width:0; background:var(--gold-2)}
+/* ---------- רספונסיב ---------- */
+@media (max-width:900px){
+  .topnav{display:none}
+  .tabbar{display:flex}
+  body{padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom) + 14px)}
+  .feature{grid-template-columns:1fr}
+  .feature-media{aspect-ratio:16/9}
+  .feature-body{padding:14px 16px 16px}
+  .tv{grid-template-columns:1fr}
+  .tv-list{max-height:220px}
+}
+@media (min-width:901px){
+  .tabbar{display:none}
+  .topnav{display:flex}
+  body{padding-bottom:20px}
+  .toast{bottom:22px}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .wrap{padding:0 15px}
+  .brand-sub{display:none}
+  .hero{padding:22px 0 2px}
+  .sec{margin-top:30px}
+  .grid{gap:18px 12px; grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+  .grid.cols-4{grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+  .lcard .ltitle{font-size:13.5px}
+  .next-card{padding:16px; gap:14px}
+  .countdown{width:100%; justify-content:space-between}
+  .cd-box{flex:1; min-width:0}
+  .cd-box b{font-size:21px}
+  .shorts-rail{margin-inline:-15px; padding-inline:15px}
+  .shorts-grid{grid-template-columns:repeat(auto-fill,minmax(124px,1fr)); gap:14px 10px}
+  .short-card .sctitle{font-size:12.5px}
+  .pod{grid-template-columns:1fr; gap:16px; padding:16px; justify-items:center; text-align:center}
+  .pod-art{width:170px}
+  .pod-ctl{justify-content:center}
+  .pod-seek{margin-top:10px}
+  .pod-times{padding:0 2px}
+  .lesson-tools{gap:8px}
+  .contact-grid{grid-template-columns:1fr}
+  .en-banner{flex-wrap:wrap; gap:4px 12px}
+  .en-c{margin-inline-start:0; width:100%}
+  .plats{gap:18px}
+  .tv{padding:10px}
+  .tv-item img,.tv-item .bcover{width:64px; height:36px}
+  .about-cols{gap:12px}
+  .panel{padding:17px 18px}
+}
+@media (max-width:380px){
+  .grid,.grid.cols-4{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .shorts-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+}
+/* מסך מלא של הנגן */
+.viewer:fullscreen{background:#000; display:flex; align-items:center; justify-content:center}
+.viewer:fullscreen .player-frame{width:100%; height:100%; max-height:none; aspect-ratio:auto}
+.viewer.portrait:fullscreen .player-frame{width:auto; max-width:100vw}
+
+/* boot */
+.boot{display:flex; flex-direction:column; align-items:center; gap:16px; padding:90px 16px; color:var(--muted); font-size:14px}
+.boot-mark{width:46px; height:46px; border-radius:50%; border:3px solid var(--line-2); border-top-color:var(--brand-2); animation:spin .9s linear infinite}
+.boot-mark span{display:block; width:100%; height:100%}
+
+/* חיפוש: כפתור ניקוי */
+.search .clear{display:none; padding:6px 9px; border-radius:8px; background:none; color:var(--muted); font-size:14px}
+.search .clear.show{display:block}
+.search .clear:hover{color:var(--ink)}
+.about-head .about-logo.logo-light{margin:0 auto 12px}
+.about-head .about-logo.logo-dark{margin:0 auto 12px}
