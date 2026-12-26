@@ -1,5 +1,5 @@
-/* כיסופים — Service Worker: PWA + עדכון מהיר. קוד ונתונים מהרשת (עם נפילה למטמון), תמונות מהמטמון. */
-const VER = 'kisufim-v4';
+/* כיסופים — Service Worker (v5): HTML/JS/CSS/JSON תמיד מהרשת עם נפילה למטמון לא-מקוון. */
+const VER = 'kisufim-v5';
 const CORE = [
   './', './index.html',
   './assets/app.v3.1.css?v=7', './assets/app.v3.2.css?v=7', './assets/app.v3.3.css?v=7', './assets/app.v3.4.css?v=7',
@@ -12,29 +12,6 @@ const CORE = [
   './assets/logo-word-green.webp', './assets/logo-word-mint.webp', './assets/logo-full-mint.webp'
 ];
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VER).then((c) => Promise.allSettled(CORE.map((u) => c.add(new Request(u, { cache: 'reload' }))))).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VER).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
-});
-self.addEventListener('message', (e) => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-  if (req.mode === 'navigate') {
-    e.respondWith(fetch(req, { cache: 'no-store' }).then((res) => { const cp = res.clone(); caches.open(VER).then((c) => c.put('./index.html', cp)); return res; }).catch(() => caches.match('./index.html')));
-    return;
-  }
-  const path = url.pathname;
-  const fresh = /\.(?:js|css|json|webmanifest)$/.test(path) || path.endsWith('/');
-  if (fresh) {
-    e.respondWith(fetch(req, { cache: 'no-store' }).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(VER).then((c) => c.put(req, cp)); } return res; }).catch(() => caches.match(req)));
-    return;
-  }
-  e.respondWith(caches.match(req).then((hit) => {
-    const net = fetch(req).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(VER).then((c) => c.put(req, cp)); } return res; }).catch(() => hit);
-    return hit || net;
-  }));
+  self.skipWaiting();
+  e.waitUntil(caches.open(VER).then((c) => Promise.allSettled(CORE.map((u) => c.add(new Request(u, { cache: 'reload' }))))).then(() => c.waitUntil ? null : null));
 });
