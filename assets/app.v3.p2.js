@@ -2,6 +2,7 @@
   <span class="ser-count">${num(S.rowCounts[si] || 0)} שיעורים</span>
 </a>`;
 }
+function seriesCount() { return S.series.filter((n, i) => (S.rowCounts[i] || 0) > 0 && n !== 'שיעורים באנגלית').length; }
 function israelDate(dateStr, timeStr) {
   const [y, m, d] = dateStr.split('-').map(Number);
   const [hh, mm] = (timeStr || '20:45').split(':').map(Number);
@@ -156,7 +157,12 @@ function holidayBlock() {
   if (!h || h.days > 45) return '';
   const si = S.series.indexOf(h.series);
   if (si < 0) return '';
-  const list = ((S.seriesOrder && S.seriesOrder.get(si)) || []).filter((r) => r.date);
+  const seen = new Set();
+  const list = S.rows.filter((r) => r.si === si && r.date).filter((r) => {
+    const k = r.attachTo || r.id;
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  });
   if (!list.length) return '';
   const groups = new Map();
   list.forEach((r) => { const y = hebYearOf(r.date); if (!y) return; if (!groups.has(y)) groups.set(y, []); groups.get(y).push(r); });
@@ -225,7 +231,7 @@ function renderHome() {
   </form>
   <div class="hero-stats">
     <span><b data-count="${S.uniqueTotal || S.stats.total || 0}">0</b> שיעורים</span>
-    <span><b data-count="${S.series.length || 0}">0</b> סדרות</span>
+    <span><b data-count="${seriesCount()}">0</b> סדרות</span>
     <span><b data-count="${hebrewShorts().length}">0</b> חיזוקים</span>
   </div>
 </section>
