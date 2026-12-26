@@ -4,7 +4,8 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const num = (n) => Number(n || 0).toLocaleString('he-IL');
+const isEn = () => !!(window.KI18N && window.KI18N.lang === 'en');
+const num = (n) => Number(n || 0).toLocaleString(isEn() ? 'en-US' : 'he-IL');
 const fmtDur = (sec) => {
   sec = Math.max(0, Math.round(sec || 0));
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -14,6 +15,11 @@ const fmtDur = (sec) => {
 const fmtDurHe = (sec) => {
   sec = Math.max(0, Math.round(sec || 0));
   const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+  if (isEn()) {
+    if (h) return h + ' hr' + (m ? ' ' + m + ' min' : '');
+    if (m) return m + ' min';
+    return sec + ' sec';
+  }
   if (h) return h + ' ש׳' + (m ? ' ' + m + ' דק׳' : '');
   if (m) return m + ' דק׳';
   return sec + ' שנ׳';
@@ -22,7 +28,7 @@ const heDate = (iso) => {
   if (!iso) return '';
   const d = new Date(iso.length <= 10 ? iso + 'T12:00:00' : iso);
   if (isNaN(d)) return '';
-  try { return d.toLocaleDateString('he-IL', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  try { return d.toLocaleDateString(isEn() ? 'en-GB' : 'he-IL', { day: 'numeric', month: 'short', year: 'numeric' }); }
   catch { return iso; }
 };
 const enDate = (iso) => {
@@ -84,8 +90,8 @@ const wazeUrl = (q) => 'https://waze.com/ul?q=' + encodeURIComponent(q) + '&navi
 
 const S = {
   rows: [], byId: new Map(), series: [], places: [], stats: {}, generated: '',
-  schedule: null, dataLoaded: false, rowCounts: [],
-  lib: { q: '', type: 'all', series: -1, sort: 'new', list: [], rendered: 0, resume: false },
+  schedule: null, dataLoaded: false, rowCounts: [], catalog: [], uniqueTotal: 0, latest: null, byYt: new Set(),
+  lib: { q: '', type: 'all', series: -1, sort: 'order', list: [], rendered: 0, resume: false },
   ser: { si: -1, list: [], rendered: 0 },
   timers: [], obs: [], ytApiReady: null, player: null, playerRow: null, playerSrc: 0,
   tvTimer: null, tvPaused: false, installEvt: null, podGuids: null, podLoading: null, tk: null, _yt: null
@@ -126,18 +132,47 @@ async function loadData() {
     };
   });
   S.byId = new Map(S.rows.map((r) => [r.id, r]));
+  /* הקטלוג = סרטוני יוטיוב (שיעור אחד = שורה אחת). אודיו (ספוטיפיי/קול הלשון) נצמד לשיעור תואם לפי שם/מספר. */
+  const tKey = (r) => norm(r.title || '').replace(/\d+/g, ' ').replace(/[()[\]\-–—:.,/]/g, ' ').replace(/\s+/g, ' ').trim() || r.id;
+  S.catalog = S.rows.filter((r) => r.src === 0);
+  S.catalog.forEach((v) => { v.audios = []; v.hasAudio = false; });
+  const vidBySi = new Map();
+  S.catalog.forEach((r) => { if (!vidBySi.has(r.si)) vidBySi.set(r.si, []); vidBySi.get(r.si).push(r); });
+  const audParent = new Map();
+  const afind = (x) => { let y = x; while (audParent.get(y) !== y) { audParent.set(y, audParent.get(audParent.get(y))); y = audParent.get(y); } return y; };
+  S.rows.forEach((r) => { if (r.src !== 0) audParent.set(r.id, r.id); });
+  S.rows.forEach((r) => { if (r.src !== 0) (r.also || []).forEach((a) => { if (audParent.has(a)) { const ra = afind(r.id), rb = afind(a); if (ra !== rb) audParent.set(ra, rb); } }); });
+  const audGroups = new Map();
+  S.rows.forEach((r) => { if (r.src !== 0) { const k = afind(r.id); if (!audGroups.has(k)) audGroups.set(k, []); audGroups.get(k).push(r); } });
+  audGroups.forEach((list) => {
+    const pref = list.slice().sort((a, b) => (a.src === 1 ? 0 : 1) - (b.src === 1 ? 0 : 1));
+    const a0 = pref.find((x) => x.num > 0) || pref[0];
+    const vids = vidBySi.get(a0.si) || [];
+    let hit = null;
+    if (a0.num > 0) { const c = vids.filter((v) => v.num === a0.num); if (c.length === 1) hit = c[0]; }
+    if (!hit) { const tk = tKey(a0); const c = vids.filter((v) => tKey(v) === tk); if (c.length === 1) hit = c[0]; }
+    if (hit) {
+      list.forEach((a) => { if (!hit.audios.some((x) => x.id === a.id)) hit.audios.push(a); a.attachTo = hit.id; });
+    }
+  });
+  S.catalog.forEach((v) => {
+    v.hasAudio = v.audios.length > 0;
+    const extra = v.audios.map((a) => a.id).filter((id) => !(v.also || []).includes(id));
+    if (extra.length) v.also = (v.also || []).concat(extra);
+    v.rawAll = v.raw + (v.audios.length ? ' ' + v.audios.map((a) => a.raw).join(' ') : '');
+  });
+  S.uniqueTotal = S.catalog.length;
   S.rowCounts = new Array(S.series.length).fill(0);
-  S.rows.forEach((r) => { S.rowCounts[r.si]++; });
+  S.catalog.forEach((r) => { S.rowCounts[r.si]++; });
   S.seriesOrder = new Map();
   const bySi = new Map();
-  S.rows.forEach((r) => { if (!bySi.has(r.si)) bySi.set(r.si, []); bySi.get(r.si).push(r); });
+  S.catalog.forEach((r) => { if (!bySi.has(r.si)) bySi.set(r.si, []); bySi.get(r.si).push(r); });
   bySi.forEach((list, si) => {
     const chrono = list.slice().sort((a, b) => String(a.date || '9999-99-99').localeCompare(String(b.date || '9999-99-99')) || a.ord - b.ord);
     const seen = new Map();
     let n = 0;
     chrono.forEach((r) => { const k = norm(r.title || r.id); if (!seen.has(k)) { n++; seen.set(k, n); } r.seq = seen.get(k); });
-    const withNum = list.filter((r) => r.num > 0).length;
-    const numbered = list.length > 0 && withNum >= list.length * 0.6;
+    const numbered = list.length > 0 && list.filter((r) => r.num > 0).length >= list.length * 0.6;
     list.forEach((r) => { r.no = numbered && r.num > 0 ? r.num : r.seq; });
     chrono.sort((a, b) => (a.no - b.no) || String(a.date || '').localeCompare(String(b.date || '')) || a.ord - b.ord);
     S.seriesOrder.set(si, chrono);
@@ -145,10 +180,15 @@ async function loadData() {
   try {
     const sr = await fetch('data/schedule.json?v=4'); if (sr.ok) S.schedule = await sr.json();
   } catch {}
+  S.byYt = new Set(S.rows.filter((r) => r.yt).map((r) => r.yt));
+  S.latest = null;
+  try {
+    const lr = await fetch('data/latest.json?v=' + Date.now()); if (lr.ok) S.latest = await lr.json();
+  } catch {}
   S.dataLoaded = true;
 }
 const isShort = (r) => !!(r.flags & 1);
-const isEnglish = (r) => r.series === 'שיעורים באנגלית';
+const isEnglish = () => false;
 const isAudio = (r) => r.src === 1 || r.src === 2;
 function thumbUrl(r) {
   if (r.src === 0 && r.yt) return 'https://i.ytimg.com/vi/' + r.yt + (isShort(r) ? '/oar2.jpg' : '/hqdefault.jpg');
@@ -198,7 +238,7 @@ function lessonCard(r, i = 0) {
   const noTxt = numPad(r.no);
   const parts = [];
   if (noTxt) parts.push(`<span class="lno">מס׳ ${noTxt}</span>`);
-  parts.push(`<span>${esc(r.series)}</span>`);
+  parts.push(`<span class="lser">${esc(r.series)}</span>`);
   if (dateTxt || r.dur) parts.push(`<span>${esc(dateTxt || fmtDurHe(r.dur))}</span>`);
   return `<a class="lcard" style="--i:${Math.min(i, 12)}" href="#/lesson/${encodeURIComponent(r.id)}">
   <span class="lthumb">${thumbHtml(r)}${pct ? `<span class="pbar"><i style="width:${pct}%"></i></span>` : ''}</span>
