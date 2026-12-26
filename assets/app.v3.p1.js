@@ -210,8 +210,9 @@ function lessonCard(r, i = 0) {
 }
 function shortCard(r, i = 0) {
   const img = thumbUrl(r);
+  const fb = ytFallback(r);
   return `<a class="short-card" style="--i:${Math.min(i, 12)}" href="#/lesson/${encodeURIComponent(r.id)}?play=1" data-short="${esc(r.id)}">
-  <span class="scthumb">${img ? `<img src="${img}" alt="" loading="lazy" decoding="async">` : brandCover(r)}</span>
+  <span class="scthumb">${img ? `<img src="${img}" alt="" loading="lazy" decoding="async"${fb ? ` onerror="this.onerror=null;this.src='${fb}'"` : ''}>` : brandCover(r)}</span>
   <span class="sctitle">${esc(r.title || 'חיזוק')}</span>
   <span class="scmeta">${r.dur ? fmtDur(r.dur) : ''}${r.date ? (r.dur ? ' · ' : '') + esc(heDate(r.date)) : ''}</span>
 </a>`;
