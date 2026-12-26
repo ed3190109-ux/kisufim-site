@@ -125,3 +125,5 @@ body.tk-open-body{overflow:hidden}
 .search .clear:hover{color:var(--ink)}
 .about-head .about-logo.logo-light{margin:0 auto 12px}
 .about-head .about-logo.logo-dark{margin:0 auto 12px}
+
+.lmeta .lno{color:var(--gold); font-weight:700}
