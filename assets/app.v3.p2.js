@@ -238,7 +238,7 @@ function renderHome() {
   <div class="hero-stats">
     <span><b data-count="${S.stats.total || 0}">0</b> שיעורים</span>
     <span><b data-count="${S.series.length || 0}">0</b> סדרות</span>
-    <span><b data-count="${S.stats.shorts || 0}">0</b> חיזוקים</span>
+    <span><b data-count="${hebrewShorts().length}">0</b> חיזוקים</span>
   </div>
 </section>
 
