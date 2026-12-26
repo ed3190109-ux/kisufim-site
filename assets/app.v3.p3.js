@@ -14,15 +14,9 @@ ${fixedBlock()}
   <div class="shorts-rail" id="homeShorts">${shorts.map((r, i) => shortCard(r, i)).join('')}</div>
 </section>
 
-${holidayBlock()}
+${latestBlock()}
 
-${cont.length ? `<section class="sec">
-  <div class="sec-head">
-    <div class="sec-title"><h2>להמשיך מאיפה שעצרת</h2><span class="sec-sub">המקום נשמר לבד במכשיר הזה</span></div>
-    <a class="more" href="#/lessons?resume=1">הכל</a>
-  </div>
-  <div class="rail">${cont.map((r, i) => lessonCard(r, i)).join('')}</div>
-</section>` : ''}
+${holidayBlock()}
 
 <section class="sec">
   <div class="sec-head">
@@ -42,12 +36,6 @@ ${cont.length ? `<section class="sec">
   </div>
   <div class="ser-grid">${topSeries.map((si, i) => seriesCard(si, i)).join('')}</div>
 </section>
-
-${enCount ? `<a class="en-banner" href="#/english">
-  <span class="en-k">English</span>
-  <span class="en-t">Shiurim and short clips in English</span>
-  <span class="en-c">${num(englishLessons().length)} שיעורים · ${num(englishShorts().length)} קליפים</span>
-</a>` : ''}
 
 <section class="sec">
   <div class="sec-head"><div class="sec-title"><h2>בעוד מקומות</h2></div></div>
@@ -114,6 +102,23 @@ ${enCount ? `<a class="en-banner" href="#/english">
     openShorts(list, idx);
   });
 }
+function latestBlock() {
+  const L = S.latest && S.latest.items;
+  if (!L || !L.length) return '';
+  const items = L.filter((it) => it && it.id && !S.byYt.has(it.id)).slice(0, 10);
+  if (!items.length) return '';
+  const cards = items.map((it) => `<a class="lcard" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${encodeURIComponent(it.id)}">
+  <span class="lthumb"><img src="https://i.ytimg.com/vi/${encodeURIComponent(it.id)}/hqdefault.jpg" alt="" loading="lazy"></span>
+  <span class="lbody"><span class="ltitle">${esc(it.title || '')}</span>
+  <span class="lmeta"><span class="lno">חדש</span><i class="dot"></i><span>${it.published ? esc(heDate(it.published)) : ''}</span></span></span></a>`).join('');
+  return `<section class="sec">
+  <div class="sec-head">
+    <div class="sec-title"><h2>חדש בערוץ</h2></div>
+    <a class="more" href="${YT_CHANNEL}" target="_blank" rel="noopener">לערוץ היוטיוב</a>
+  </div>
+  <div class="rail">${cards}</div>
+</section>`;
+}
 function countUp() {
   $$('[data-count]').forEach((el) => {
     const target = parseInt(el.dataset.count, 10) || 0;
@@ -171,16 +176,20 @@ function libFiltered() {
   const q = norm(S.lib.q);
   const words = q.split(' ').filter(Boolean);
   const prog = getProgress();
-  const list = S.rows.filter((r) => {
-    if (S.lib.type === 'video' && r.src !== 0) return false;
-    if (S.lib.type === 'audio' && !isAudio(r)) return false;
+  const type = S.lib.type;
+  const list = S.catalog.filter((r) => {
     if (S.lib.series >= 0 && r.si !== S.lib.series) return false;
-    if (S.lib.resume && !prog[r.id]) return false;
-    if (words.length && !words.every((w) => r.raw.includes(w))) return false;
+    if (type === 'audio' && !r.hasAudio) return false;
+    if (S.lib.resume && !(prog[r.id] || r.audios.some((a) => prog[a.id]))) return false;
+    if (words.length && !words.every((w) => (r.rawAll || r.raw).includes(w))) return false;
     return true;
   });
   if (S.lib.resume) {
-    list.sort((a, b) => (prog[b.id]?.ts || 0) - (prog[a.id]?.ts || 0));
+    list.sort((a, b) => {
+      const ta = (prog[a.id]?.ts || 0) || Math.max(0, ...a.audios.map((x) => prog[x.id]?.ts || 0));
+      const tb = (prog[b.id]?.ts || 0) || Math.max(0, ...b.audios.map((x) => prog[x.id]?.ts || 0));
+      return tb - ta;
+    });
   } else if (S.lib.sort === 'order' || S.lib.sort === 'series') {
     list.sort((a, b) => a.si - b.si || (a.no || 0) - (b.no || 0) || a.ord - b.ord);
   } else {
@@ -194,7 +203,6 @@ function renderLibrary() {
 <div class="wrap page">
   <div class="lib-head">
     <h1 class="page-title">${S.lib.resume ? 'להמשיך מאיפה שעצרת' : 'כל השיעורים'}</h1>
-    ${S.lib.resume ? '<p class="page-sub">השיעורים שצפית בהם נשמרים לבד במכשיר הזה.</p>' : ''}
     <div class="search">
       ${ICON.search}
       <input id="libQ" type="search" placeholder="חיפוש שיעור או סדרה" value="${esc(S.lib.q)}" aria-label="חיפוש שיעורים" autocomplete="off">
@@ -247,7 +255,6 @@ function updateLibHash() {
   if (S.lib.type !== 'all') p.set('t', S.lib.type);
   if (S.lib.series >= 0) p.set('s', S.lib.series);
   if (S.lib.sort !== 'order') p.set('sort', S.lib.sort);
-  if (S.lib.resume) p.set('resume', '1');
   history.replaceState(null, '', '#/lessons' + (p.toString() ? '?' + p.toString() : ''));
 }
 function paintLibrary() {
