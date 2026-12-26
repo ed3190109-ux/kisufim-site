@@ -1,74 +1,3 @@
-    ${sources.length > 1 ? `<div class="source-tabs" id="sourceTabs">
-      ${sources.map(([s]) => `<button type="button" data-src="${s}" class="${s === activeSrc ? 'on' : ''}">${esc(srcLabel(s))}</button>`).join('')}
-    </div>` : ''}
-    <h1 class="lesson-title">${esc(r.title || 'שיעור')}</h1>
-    <div class="lesson-sub">
-      <a class="chip" href="#/series/${r.si}">${esc(r.series)}${r.num ? ' · ' + esc(r.num) : ''}</a>
-      ${isShort(r) ? `<span class="chip chip-gold">${ICON.bolt} חיזוק קצר</span>` : ''}
-      ${r.place ? `<span class="chip chip-ghost">${ICON.pin} ${esc(r.place)}</span>` : ''}
-    </div>
-    <div class="meta-row">
-      ${r.date ? `<span>${ICON.cal} ${heDate(r.date)}</span>` : ''}
-      ${r.dur ? `<span>${ICON.clock} ${fmtDurHe(r.dur)}</span>` : ''}
-      <span>הרב דוד גבירצמן</span>
-    </div>
-    ${saved && saved.d && saved.t > 12 ? `<button type="button" class="resume-chip" id="resumeBtn">${ICON.play} המשך מ־${fmtDur(saved.t)}</button>` : ''}
-    <div class="lesson-tools">
-      <div class="ext-links">
-        ${links.map((l) => `<a class="xlink" href="${l.href}" target="_blank" rel="noopener" aria-label="${esc(l.label)}" title="${esc(l.label)}">${l.icon}</a>`).join('')}
-      </div>
-      <div class="share-links">
-        <a class="xlink" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}" aria-label="שיתוף בוואטסאפ" title="שיתוף בוואטסאפ">${ICON.wa}</a>
-        <button class="xlink" type="button" id="copyBtn" aria-label="העתקת קישור" title="העתקת קישור">${ICON.link}</button>
-        <button class="xlink" type="button" id="nativeShareBtn" hidden aria-label="שיתוף" title="שיתוף">${ICON.share}</button>
-      </div>
-    </div>
-    ${related.length ? `<section class="sec related">
-      <div class="sec-head"><div class="sec-title"><h2>עוד ב${esc(r.series)}</h2></div><a class="more" href="#/series/${r.si}">לכל הסדרה</a></div>
-      <div class="grid cols-4">${related.map((x, i) => lessonCard(x, i)).join('')}</div>
-    </section>` : ''}
-  </div>
-</div>`;
-  $('#backBtn')?.addEventListener('click', () => { if (history.length > 1) history.back(); else location.hash = '#/lessons'; });
-  $$('#sourceTabs button[data-src]').forEach((b) => b.addEventListener('click', () => {
-    S.playerSrc = parseInt(b.dataset.src, 10);
-    renderLesson(r.id);
-  }));
-  $('#copyBtn')?.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(shareUrl); toast('הקישור הועתק'); }
-    catch { prompt('העתיקו את הקישור:', shareUrl); }
-  });
-  const ns = $('#nativeShareBtn');
-  if (ns && navigator.share) {
-    ns.hidden = false;
-    ns.addEventListener('click', () => navigator.share({ title: shareText, url: shareUrl }).catch(() => {}));
-  }
-  const autoplay = /[?&]play=1/.test(location.hash);
-  mountPlayer(activeRow, activeSrc, saved, autoplay);
-  $('#resumeBtn')?.addEventListener('click', () => {
-    const s2 = getProgress()[r.id]; if (!s2) return;
-    if (activeSrc === 2 || activeSrc === 1) { const au = $('#podAudio'); if (au) { try { au.currentTime = s2.t; au.play().catch(() => {}); } catch {} toast('ממשיכים מ־' + fmtDur(s2.t)); } }
-    else { mountPlayer(activeRow, activeSrc, s2, true, true); toast('ממשיכים מ־' + fmtDur(s2.t)); }
-  });
-  revealNow(document);
-}
-function mountPlayer(row, src, saved, autoplay, forceResume) {
-  const frame = $('#playerFrame'); if (!frame) return;
-  const shell = $('#playerShell');
-  destroyPlayer();
-  const startAt = saved && saved.t > 12 ? saved.t : 0;
-  const wantPlay = !!(autoplay || forceResume);
-  if (src === 0) {
-    const portrait = isShort(row);
-    frame.className = 'player-frame' + (portrait ? ' portrait' : '');
-    if (shell) shell.className = 'viewer' + (portrait ? ' portrait' : '');
-    mountYt(row, frame, shell, startAt, wantPlay, forceResume);
-  } else {
-    frame.className = 'player-frame audio';
-    if (shell) shell.className = 'viewer audio';
-    mountAudio(row, src, startAt, wantPlay);
-  }
-}
 /* נגן פודקאסט/אודיו: עטיפה, פס התקדמות, ניגון/השהיה, ±15/30 שנ׳ ומהירות */
 function mountAudio(row, src, startAt, wantPlay) {
   const frame = $('#playerFrame'); if (!frame) return;
@@ -110,7 +39,7 @@ function mountAudio(row, src, startAt, wantPlay) {
       if (d) seek.value = String(Math.round((t / d) * 1000));
       if (t > 8 && Date.now() - lastSave > 4000) { lastSave = Date.now(); saveProgress(row.id, t, d); }
     });
-    au.addEventListener('play', () => { playBtn.innerHTML = ICON.pause; playBtn.setAttribute('aria-label', 'השהה'); started = true; });
+    au.addEventListener('play', () => { playBtn.innerHTML = ICON.pause; playBtn.setAttribute('aria-label', 'השהה'); started = true; if (window.KI_ANALYTICS) window.KI_ANALYTICS.view(row, src); });
     au.addEventListener('pause', () => { playBtn.innerHTML = ICON.play; playBtn.setAttribute('aria-label', 'נגן'); saveProgress(row.id, au.currentTime, au.duration || row.dur); });
     au.addEventListener('ended', () => { playBtn.innerHTML = ICON.replay; playBtn.setAttribute('aria-label', 'נגן מחדש'); clearProgress(row.id); });
     au.addEventListener('error', () => {
@@ -170,7 +99,6 @@ function mountYt(row, frame, shell, startAt, wantPlay, forceResume) {
   const facade = $('#ytFacade'), ui = $('#ytUi'), load = $('#ytLoad'), stage = $('#ytStage'), tap = $('#ytTap');
   const playBtn = $('#ytPlay'), curEl = $('#ytCur'), durEl = $('#ytDur'), fill = $('#ytFill'), seek = $('#ytSeek'), muteBtn = $('#ytMute'), fsBtn = $('#ytFs');
   const st = S._yt = { started: false, playing: false, ended: false, dur: row.dur || 0, uiT: null, trackT: null, lastSave: 0 };
-  const setUi = () => ui.classList.toggle('hide', !st.playing && !st.started);
   const setPlayIcon = () => { playBtn.innerHTML = st.ended ? ICON.replay : (st.playing ? ICON.pause : ICON.play); };
   const showControls = () => { ui.classList.remove('hide'); clearTimeout(st.uiT); if (st.playing) st.uiT = setTimeout(() => ui.classList.add('hide'), 2800); };
   frame.addEventListener('mousemove', () => { if (st.started) showControls(); });
@@ -225,8 +153,6 @@ function mountYt(row, frame, shell, startAt, wantPlay, forceResume) {
     load.hidden = true; tap.hidden = true; ui.classList.add('hide');
     stage.style.pointerEvents = 'none';
     facade.style.display = '';
-    const note = $('.yt-facade-note', facade);
-    if (note) note.textContent = 'לא הצלחנו להפעיל את הנגן כאן · נסו שוב';
     try { if (S.player && S.player.destroy) S.player.destroy(); } catch {}
     S.player = null; st.started = false;
   }
