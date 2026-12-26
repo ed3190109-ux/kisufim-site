@@ -4,7 +4,7 @@
   </div>
 </section>
 
-${fixedBlock()}
+${safeBlock(fixedBlock)}
 
 <section class="sec">
   <div class="sec-head">
@@ -14,9 +14,9 @@ ${fixedBlock()}
   <div class="shorts-rail" id="homeShorts">${shorts.map((r, i) => shortCard(r, i)).join('')}</div>
 </section>
 
-${latestBlock()}
+${safeBlock(latestBlock)}
 
-${holidayBlock()}
+${safeBlock(holidayBlock)}
 
 <section class="sec">
   <div class="sec-head">
@@ -102,6 +102,7 @@ ${holidayBlock()}
     openShorts(list, idx);
   });
 }
+function safeBlock(fn) { try { return fn(); } catch (e) { try { console.warn('block failed', e); } catch (_) {} return ''; } }
 function latestBlock() {
   const L = S.latest && S.latest.items;
   if (!L || !L.length) return '';
@@ -122,15 +123,18 @@ function latestBlock() {
 function countUp() {
   $$('[data-count]').forEach((el) => {
     const target = parseInt(el.dataset.count, 10) || 0;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = num(target); return; }
-    const t0 = performance.now(), dur = 900;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || document.hidden) { el.textContent = num(target); return; }
+    const t0 = performance.now(), dur = 700;
+    const finish = () => { el.textContent = num(target); };
     const step = (t) => {
       const k = Math.min(1, (t - t0) / dur);
       const ease = 1 - Math.pow(1 - k, 3);
       el.textContent = num(Math.round(target * ease));
-      if (k < 1) requestAnimationFrame(step);
+      if (k < 1) requestAnimationFrame(step); else finish();
     };
     requestAnimationFrame(step);
+    setTimeout(finish, dur + 120);
   });
 }
 function revealNow(root = document) {
