@@ -32,7 +32,7 @@ ${safeBlock(holidayBlock)}
 <section class="sec">
   <div class="sec-head">
     <div class="sec-title"><h2>סדרות</h2></div>
-    <a class="more" href="#/series">כל ${num(S.series.length)} הסדרות</a>
+    <a class="more" href="#/series">כל ${num(seriesCount())} הסדרות</a>
   </div>
   <div class="ser-grid">${topSeries.map((si, i) => seriesCard(si, i)).join('')}</div>
 </section>
