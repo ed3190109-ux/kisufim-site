@@ -250,7 +250,7 @@ function renderHome() {
   ${lead ? `<a class="feature" href="#/lesson/${encodeURIComponent(lead.id)}">
     <span class="feature-media">${thumbHtml(lead)}<span class="play-fab">${ICON.play}</span></span>
     <span class="feature-body">
-      <span class="feature-series">${esc(lead.series)}${lead.num ? ' · ' + esc(lead.num) : ''}</span>
+      <span class="feature-series">${lead.no ? 'מס׳ ' + numPad(lead.no) + ' · ' : ''}${esc(lead.series)}</span>
       <span class="feature-title">${esc(lead.title || 'שיעור')}</span>
       <span class="feature-meta">${lead.date ? esc(heDate(lead.date)) : ''}${lead.dur ? ' · ' + fmtDurHe(lead.dur) : ''}</span>
     </span>
