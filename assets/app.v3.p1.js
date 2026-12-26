@@ -128,6 +128,20 @@ async function loadData() {
   S.byId = new Map(S.rows.map((r) => [r.id, r]));
   S.rowCounts = new Array(S.series.length).fill(0);
   S.rows.forEach((r) => { S.rowCounts[r.si]++; });
+  S.seriesOrder = new Map();
+  const bySi = new Map();
+  S.rows.forEach((r) => { if (!bySi.has(r.si)) bySi.set(r.si, []); bySi.get(r.si).push(r); });
+  bySi.forEach((list, si) => {
+    const chrono = list.slice().sort((a, b) => String(a.date || '9999-99-99').localeCompare(String(b.date || '9999-99-99')) || a.ord - b.ord);
+    const seen = new Map();
+    let n = 0;
+    chrono.forEach((r) => { const k = norm(r.title || r.id); if (!seen.has(k)) { n++; seen.set(k, n); } r.seq = seen.get(k); });
+    const withNum = list.filter((r) => r.num > 0).length;
+    const numbered = list.length > 0 && withNum >= list.length * 0.6;
+    list.forEach((r) => { r.no = numbered && r.num > 0 ? r.num : r.seq; });
+    chrono.sort((a, b) => (a.no - b.no) || String(a.date || '').localeCompare(String(b.date || '')) || a.ord - b.ord);
+    S.seriesOrder.set(si, chrono);
+  });
   try {
     const sr = await fetch('data/schedule.json?v=4'); if (sr.ok) S.schedule = await sr.json();
   } catch {}
@@ -177,15 +191,20 @@ const srcLabel = (s) => (s === 0 ? 'וידאו' : s === 1 ? 'פודקאסט' : '
 const srcIcon = (s) => (s === 0 ? 'yt' : s === 1 ? 'sp' : 'kh');
 const pctOf = (id) => { const p = getProgress()[id]; return p && p.d ? Math.min(100, Math.round((p.t / p.d) * 100)) : 0; };
 
+const numPad = (n) => (n == null || n === '' ? '' : String(n).padStart(2, '0'));
 function lessonCard(r, i = 0) {
   const pct = pctOf(r.id);
   const dateTxt = r.date ? heDate(r.date) : '';
-  const meta = [r.series + (r.num ? ' ' + r.num : ''), dateTxt || (r.dur ? fmtDurHe(r.dur) : '')].filter(Boolean);
+  const noTxt = numPad(r.no);
+  const parts = [];
+  if (noTxt) parts.push(`<span class="lno">מס׳ ${noTxt}</span>`);
+  parts.push(`<span>${esc(r.series)}</span>`);
+  if (dateTxt || r.dur) parts.push(`<span>${esc(dateTxt || fmtDurHe(r.dur))}</span>`);
   return `<a class="lcard" style="--i:${Math.min(i, 12)}" href="#/lesson/${encodeURIComponent(r.id)}">
   <span class="lthumb">${thumbHtml(r)}${pct ? `<span class="pbar"><i style="width:${pct}%"></i></span>` : ''}</span>
   <span class="lbody">
     <span class="ltitle">${esc(r.title || 'שיעור')}</span>
-    <span class="lmeta">${meta.map((m, k) => `${k ? '<i class="dot"></i>' : ''}<span>${esc(m)}</span>`).join('')}</span>
+    <span class="lmeta">${parts.join('<i class="dot"></i>')}</span>
   </span>
 </a>`;
 }
