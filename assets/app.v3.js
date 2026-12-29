@@ -2,10 +2,11 @@
 (async () => {
   try {
     const N = 7;
-    const texts = await Promise.all(Array.from({ length: N }, (_, i) => fetch('assets/app.v3.p' + (i + 1) + '.js?v=14').then((r) => { if (!r.ok) throw new Error('part ' + (i + 1) + ' ' + r.status); return r.text(); })));
+    const texts = await Promise.all(Array.from({ length: N }, (_, i) => fetch('assets/app.v3.p' + (i + 1) + '.js?v=16').then((r) => { if (!r.ok) throw new Error('part ' + (i + 1) + ' ' + r.status); return r.text(); })));
     const PATCH = [
       '',
       ';(() => {',
+      '  if (!isEn()) { S.catalog = S.catalog.filter((r) => S.series[r.si] !== \'שיעורים באנגלית\'); S.uniqueTotal = S.catalog.length; }',
       '  latestLessons = (n = 6) => S.catalog.filter((r) => !isShort(r) && ((r.dur || 0) > 120 || !r.dur)).sort((a, b) => String(b.date || \'\').localeCompare(String(a.date || \'\')) || a.ord - b.ord).slice(0, n);',
       '  const _diff = (iso) => { if (!iso) return null; const d = new Date(iso.length <= 10 ? iso + \'T12:00:00\' : iso); if (isNaN(d)) return null; const a = new Date(); a.setHours(0,0,0,0); const b = new Date(d); b.setHours(0,0,0,0); return Math.round((a - b) / 86400000); };',
       '  const relDate = (iso) => { const n = _diff(iso); if (n === null || n < 0 || n > 14) return null; if (n === 0) return \'לפני פחות מיום\'; if (n === 1) return \'לפני יום אחד\'; if (n === 2) return \'לפני יומיים\'; return \'לפני \' + n + \' ימים\'; };',
@@ -53,7 +54,7 @@
       '  const bySeriesBlock = () => {',
       '    const seen = new Set();',
       '    const picks = [];',
-      '    S.catalog.filter((r) => !isShort(r) && S.series[r.si] !== \'שיעורים באנגלית\' && S.series[r.si] !== \'שיעורים כלליים\')',
+      '    S.catalog.filter((r) => !isShort(r) && S.series[r.si] !== \'שיעורים כלליים\')',
       '      .sort((a, b) => String(b.date || \'\').localeCompare(String(a.date || \'\')) || a.ord - b.ord)',
       '      .forEach((r) => { if (!seen.has(r.si)) { seen.add(r.si); picks.push(r); } });',
       '    return picks;',
