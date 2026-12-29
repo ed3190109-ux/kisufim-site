@@ -2,7 +2,7 @@
 (async () => {
   try {
     const N = 7;
-    const texts = await Promise.all(Array.from({ length: N }, (_, i) => fetch('assets/app.v3.p' + (i + 1) + '.js?v=13').then((r) => { if (!r.ok) throw new Error('part ' + (i + 1) + ' ' + r.status); return r.text(); })));
+    const texts = await Promise.all(Array.from({ length: N }, (_, i) => fetch('assets/app.v3.p' + (i + 1) + '.js?v=14').then((r) => { if (!r.ok) throw new Error('part ' + (i + 1) + ' ' + r.status); return r.text(); })));
     const PATCH = [
       '',
       ';(() => {',
@@ -77,7 +77,8 @@
       '      s.style.cssText = \'position:absolute;top:10px;inset-inline-start:10px;background:#c9a227;color:#1b1b10;font:600 12px/1 Rubik,sans-serif;padding:5px 9px;border-radius:99px;z-index:2\';',
       '      f.appendChild(s);',
       '    }',
-      '    /* אחרונים מכל סדרה */',
+      '    const hs = document.querySelector(\'#holSec .sec-sub\');',
+      '    if (hs && !hs.dataset.x30) { hs.dataset.x30 = \'1\'; hs.textContent = \'30 יום לפני החג · \' + hs.textContent; }',
       '    if (document.querySelector(\'#app .next-wrap\') && !document.getElementById(\'bySer\')) {',
       '      const grid = document.querySelector(\'#app .ser-grid\');',
       '      const sec0 = grid && grid.closest(\'section\');',
