@@ -11,7 +11,26 @@
       '  /* בעברית לא מציגים חיזוקים באנגלית */',
       '  const _hs = hebrewShorts;',
       '  hebrewShorts = () => _hs().filter((r) => isEn() || S.series[r.si] !== \'שיעורים באנגלית\');',
-      '  /* תווית "שיעור חדש" על השיעור האחרון */',
+      '  /* תאריך יחסי לאחרונה: היום / לפני יום אחד / לפני 3 ימים */',
+      '  const _hd = heDate;',
+      '  const _day = (iso) => { const d = new Date(iso.length <= 10 ? iso + \'T12:00:00\' : iso); return isNaN(d) ? null : d; };',
+      '  const _diff = (iso) => { const d = _day(iso); if (!d) return null; const a = new Date(); a.setHours(0,0,0,0); const b = new Date(d); b.setHours(0,0,0,0); return Math.round((a - b) / 86400000); };',
+      '  const _fresh = (iso) => { const n = _diff(iso); return n !== null && n >= 0 && n <= 14; };',
+      '  heDate = (iso) => {',
+      '    if (!iso || isEn()) return _hd(iso);',
+      '    const n = _diff(iso);',
+      '    if (n === null || n < 0 || n > 14) return _hd(iso);',
+      '    if (n === 0) return \'לפני פחות מיום\';',
+      '    if (n === 1) return \'לפני יום אחד\';',
+      '    if (n === 2) return \'לפני יומיים\';',
+      '    return \'לפני \' + n + \' ימים\';',
+      '  };',
+      '  /* תווית חדש על מה שעלה ביממה האחרונה */',
+      '  const st = document.createElement(\'style\');',
+      '  st.textContent = \'.nv-badge{position:absolute;top:8px;inset-inline-start:8px;background:#c9a227;color:#1b1b10;font:600 11px/1 Rubik,sans-serif;padding:4px 8px;border-radius:99px;z-index:3}\';',
+      '  document.head.appendChild(st);',
+      '  const _lc = lessonCard;',
+      '  lessonCard = (r, i) => { const h = _lc(r, i); if (_diff(r.date) !== null && _diff(r.date) <= 1) return h.replace(\'<span class="lthumb">\', \'<span class="lthumb"><span class="nv-badge">חדש</span>\'); return h; };',
       '  const mark = () => {',
       '    const f = document.querySelector(\'#app .feature .feature-media\');',
       '    if (!f || f.querySelector(\'.new-badge\')) return;',
@@ -29,6 +48,6 @@
     (new Function(texts.join('') + PATCH))();
   } catch (e) {
     const app = document.getElementById('app');
-    if (app) app.innerHTML = '<div style="padding:70px 20px;text-align:center;font-family:system-ui,sans-serif;color:#3c4e45"><b style="font-size:18px;display:block;margin-bottom:10px">האתר לא נטען כרגע</b>נסו לרענן את הסק.<br><br><button onclick="location.reload()" style="padding:9px 18px;border-radius:99px;border:0;background:#16543c;color:#fff;font:inherit">רענון</button></div>';
+    if (app) app.innerHTML = '<div style="padding:70px 20px;text-align:center;font-family:system-ui,sans-serif;color:#3c4e45"><b style="font-size:18px;display:block;margin-bottom:10px">האתר לא נטען כרגע</b>נסו לרענן את הדף.<br><br><button onclick="location.reload()" style="padding:9px 18px;border-radius:99px;border:0;background:#16543c;color:#fff;font:inherit">רענון</button></div>';
   }
 })();
