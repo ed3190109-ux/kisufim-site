@@ -2,7 +2,7 @@
 (async () => {
   try {
     const N = 7;
-    const texts = await Promise.all(Array.from({ length: N }, (_, i) => fetch('assets/app.v3.p' + (i + 1) + '.js?v=10').then((r) => { if (!r.ok) throw new Error('part ' + (i + 1) + ' ' + r.status); return r.text(); })));
+    const texts = await Promise.all(Array.from({ length: N }, (_, i) => fetch('assets/app.v3.p' + (i + 1) + '.js?v=11').then((r) => { if (!r.ok) throw new Error('part ' + (i + 1) + ' ' + r.status); return r.text(); })));
     const PATCH = [
       '',
       ';(() => {',
@@ -24,6 +24,11 @@
       '    return h;',
       '  };',
       '  const mark = () => {',
+      '    /* להסיר תיבות שנכפלו לצד הספירה לאחור (רק 4 מותרות) */',
+      '    document.querySelectorAll(\'#app .countdown\').forEach((c) => {',
+      '      const boxes = c.querySelectorAll(\':scope > .cd-box\');',
+      '      for (let i = 4; i < boxes.length; i++) boxes[i].remove();',
+      '    });',
       '    const a = document.querySelector(\'#app .feature\');',
       '    if (a) {',
       '      const b = a.querySelector(\'.feature-meta\');',
