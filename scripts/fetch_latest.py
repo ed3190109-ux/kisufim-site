@@ -15,7 +15,6 @@ NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/sche
 
 
 def fetch_root(tries=4):
-    """מביא את הפיד עם ניסיונות חוזרים; 503 מיוטיוב קורה הרבה."""
     req = urllib.request.Request(URL, headers={"User-Agent": "kisufim-site-feed/1.0"})
     for i in range(tries):
         try:
@@ -41,10 +40,10 @@ def norm(s):
 
 def match_series(title, series):
     t = norm(title)
-    for i, name in enumerate(series):
-        n = norm(name)
-        if n and n in t:
-            return i
+    exact = [(len(norm(n)), i) for i, n in enumerate(series) if norm(n) and norm(n) in t]
+    if exact:
+        exact.sort(reverse=True)
+        return exact[0][1]
     best, bestc = None, 0
     for i, name in enumerate(series):
         ws = [w for w in norm(name).split() if len(w) >= 3]
@@ -63,7 +62,6 @@ def clean_title(t):
 
 
 def merge_lessons(items):
-    """מוסיף ל-lessons.json כל סרטון חדש מהפיד (גם קצר)."""
     try:
         j = json.load(open(LESSONS, encoding="utf-8"))
     except Exception as e:
@@ -71,9 +69,18 @@ def merge_lessons(items):
         return
     idx = {c: i for i, c in enumerate(j.get("cols") or [])}
     yt_i = idx.get("yt", 8)
+    se_i = idx.get("se", 3)
+    ti_i = idx.get("ti", 2)
     series = j.get("series") or []
     places = j.get("places") or []
     rows = j.get("rows") or []
+    changed = False
+    if "מעשה מבערגיר ועני" in series and "סיפורי מעשיות" in series:
+        good, bad = series.index("מעשה מבערגיר ועני"), series.index("סיפורי מעשיות")
+        for r in rows:
+            if len(r) > max(se_i, ti_i) and r[se_i] == bad and "בערגיר" in norm(r[ti_i]):
+                r[se_i] = good
+                changed = True
     have_yt = set((r[yt_i] or "").strip() for r in rows if len(r) > yt_i and r[yt_i])
     have_ids = set(r[0] for r in rows)
     new_rows = []
@@ -97,14 +104,15 @@ def merge_lessons(items):
         new_rows.append(row)
         have_yt.add(vid)
         have_ids.add(row[0])
-    if not new_rows:
+    if not new_rows and not changed:
         print("no new lessons")
         return
-    j["rows"] = new_rows + rows
+    if new_rows:
+        j["rows"] = new_rows + rows
     j["generated"] = datetime.date.today().isoformat()
     with open(LESSONS, "w", encoding="utf-8") as f:
         json.dump(j, f, ensure_ascii=False, separators=(",", ":"))
-    print("added", len(new_rows), "new lessons to lessons.json")
+    print("added", len(new_rows), "new lessons to lessons.json; fixed" if changed else "added", len(new_rows))
 
 
 def main():
