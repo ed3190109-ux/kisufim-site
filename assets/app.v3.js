@@ -2,7 +2,7 @@
 (async () => {
   try {
     const N = 7;
-    const texts = await Promise.all(Array.from({ length: N }, (_, i) => fetch('assets/app.v3.p' + (i + 1) + '.js?v=18').then((r) => { if (!r.ok) throw new Error('part ' + (i + 1) + ' ' + r.status); return r.text(); })));
+    const texts = await Promise.all(Array.from({ length: N }, (_, i) => fetch('assets/app.v3.p' + (i + 1) + '.js?v=19').then((r) => { if (!r.ok) throw new Error('part ' + (i + 1) + ' ' + r.status); return r.text(); })));
     const PATCH = [
       '/* ---- תיקונים ---- */',
       '(() => {',
@@ -52,8 +52,20 @@
       '    S.catalog.filter((r) => !isShort(r) && S.series[r.si] !== \'שיעורים כלליים\').sort((a, b) => String(b.date || \'\').localeCompare(String(a.date || \'\')) || a.ord - b.ord).forEach((r) => { if (!seen.has(r.si)) { seen.add(r.si); picks.push(r); } });',
       '    return picks;',
       '  };',
+      '  const __gem = { \'א\': 1, \'ב\': 2, \'ג\': 3, \'ד\': 4, \'ה\': 5, \'ו\': 6, \'ז\': 7, \'ח\': 8, \'ט\': 9, \'י\': 10, \'כ\': 20, \'ך\': 20, \'ל\': 30, \'מ\': 40, \'ם\': 40, \'נ\': 50, \'ן\': 50, \'ס\': 60, \'ע\': 70, \'פ\': 80, \'ף\': 80, \'צ\': 90, \'ץ\': 90, \'ק\': 100, \'ר\': 200, \'ש\': 300, \'ת\': 400 };',
+      '  const __hv = (s) => { let t = 0; for (const ch of String(s || \'\')) t += (__gem[ch] || 0); return t; };',
+      '  const __serKey = (el) => { const nm = ((el.querySelector(\'.ser-name\') || el).textContent || \'\').trim(); const tn = nm.indexOf(\'תניינא\') >= 0 ? 1 : 0; const base = nm.replace(/תניינא/g, \'\'); return __hv(base) * 4 + tn; };',
+      '  const __sortSeries = () => {',
+      '    const groups = new Map();',
+      '    document.querySelectorAll(\'#app .ser-card\').forEach((el) => { const p = el.parentElement; if (!p) return; if (!groups.has(p)) groups.set(p, []); groups.get(p).push(el); });',
+      '    groups.forEach((list, p) => {',
+      '      const sorted = list.slice().sort((a, b) => __serKey(a) - __serKey(b));',
+      '      if (sorted.some((el, i) => el !== list[i])) sorted.forEach((el) => p.appendChild(el));',
+      '    });',
+      '  };',
       '  const __mark = () => {',
       '    document.querySelectorAll(\'#app .countdown\').forEach((c) => { const b = c.querySelectorAll(\':scope > .cd-box\'); for (let i = 4; i < b.length; i++) b[i].remove(); });',
+      '    __sortSeries();',
       '    const a = document.querySelector(\'#app .feature\');',
       '    if (a) {',
       '      const b = a.querySelector(\'.feature-meta\');',
